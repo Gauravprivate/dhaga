@@ -1,103 +1,180 @@
-# Dhaga
+# Dhaga – Full Stack E-Commerce Platform
 
-A full-stack clothing store built with React, Django REST Framework and MySQL, with JWT login and Razorpay payments (test mode).
+Dhaga is a full-stack e-commerce web application built to provide a smooth online shopping experience. Users can browse products, view product details, add items to their cart, place orders, and complete payments using Razorpay.
 
-**Live demo:** _coming soon_
+The project uses **React** for the frontend, **Django REST Framework** for the backend, and **TiDB Cloud (MySQL-compatible)** for database management.
 
-> This is a demo store. Payments run in Razorpay test mode, so no real money is charged.
+## Live Demo
 
-## Screenshots
+- **Live Website:** https://dhaga-frontend.vercel.app/
+- **Backend API:** https://dhaga.onrender.com/
+- **Products API:** https://dhaga.onrender.com/api/products/
 
-| Home | Product page |
-|---|---|
-| ![Home](docs/screenshots/home.png) | ![Product](docs/screenshots/product.png) |
-
-| Cart | Payment |
-|---|---|
-| ![Cart](docs/screenshots/cart.png) | ![Payment](docs/screenshots/payments.png) |
-
-![Orders](docs/screenshots/orders.png)
+> **Note:** Razorpay is integrated in test mode. No real payments are processed. The backend is hosted on Render's free tier, so the first request after inactivity may take some time to respond.
 
 ## Features
 
-- Browse products with category filter, search, size filter, sorting and pagination
-- Product page with size selection and live stock per size
-- Register and log in with JWT (access and refresh tokens, automatic token refresh)
-- Cart stored on the server, with stock checks on every change
-- Checkout with delivery details and server-side validation
-- Razorpay payment with signature verification on the backend
-- Order history with Pay now and Cancel (cancelling restores stock)
-- Django admin to manage categories, products, stock and order status
+- User registration and login
+- JWT-based authentication
+- Browse and view products
+- Product categories and product details
+- Product sizes and stock availability
+- Add products to shopping cart
+- Update cart quantities and remove items
+- Checkout and order placement
+- Razorpay test payment integration
+- Payment verification
+- Order history
+- Order cancellation and stock restoration
+- Django Admin dashboard
+- Responsive user interface
+- Product images and database integration
 
-## Tech stack
+## Screenshots
 
-| Layer | Technology |
+### 1. Home Page
+
+![Dhaga Home Page](docs/screenshots/home.png)
+
+### 2. Product Details
+
+![Dhaga Product Page](docs/screenshots/product.png)
+
+### 3. Shopping Cart
+
+![Dhaga Shopping Cart](docs/screenshots/cart.png)
+
+### 4. Payment
+
+![Dhaga Razorpay Payment](docs/screenshots/payments.png)
+
+### 5. Orders
+
+![Dhaga Orders Page](docs/screenshots/orders.png)
+
+## Technology Stack
+
+| Category | Technologies |
 |---|---|
-| Frontend | React (Vite), React Router, React-Bootstrap, Axios |
-| Backend | Python, Django, Django REST Framework |
-| Database | MySQL |
-| Auth | JWT (SimpleJWT) |
-| Payments | Razorpay (test mode) |
+| Frontend | React.js, Vite |
+| UI Framework | React-Bootstrap, Bootstrap |
+| Routing | React Router |
+| API Requests | Axios |
+| Backend | Python, Django |
+| API Development | Django REST Framework |
+| Database | TiDB Cloud (MySQL-compatible) |
+| Database Connectivity | PyMySQL |
+| Authentication | JWT, SimpleJWT |
+| Payment Gateway | Razorpay (Test Mode) |
+| Frontend Hosting | Vercel |
+| Backend Hosting | Render |
+| Static Files | WhiteNoise |
+| Production Server | Gunicorn |
 
-## How an order works
+## System Architecture
 
-1. The customer checks out and the server creates the order as `pending`, reducing stock inside a database transaction.
-2. The backend creates a Razorpay order and the React app opens the Razorpay popup.
-3. After payment, Razorpay returns a payment id and a signature.
-4. The backend verifies the signature with the secret key and marks the order `paid`.
-5. If the customer leaves without paying, the order stays `pending`. They can pay later or cancel, which restores the stock.
+```text
+          Customer
+              |
+              v
+       React Frontend
+          (Vercel)
+              |
+              | REST API Requests
+              v
+       Django REST API
+           (Render)
+              |
+       +------+------+
+       |             |
+       v             v
+   TiDB Cloud     Razorpay
+   (Database)   (Test Payment)
+```
 
-## API overview
+## Deployment
+
+| Component | Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render |
+| Database | TiDB Cloud |
+| Payment Gateway | Razorpay Test Mode |
+
+## API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/categories/` | List categories |
-| GET | `/api/products/` | List products (`category`, `size`, `search`, `ordering`, `page`) |
-| GET | `/api/products/<slug>/` | Product detail |
-| POST | `/api/auth/register/` | Create an account |
-| POST | `/api/auth/login/` | Get access and refresh tokens |
-| POST | `/api/auth/token/refresh/` | Get a new access token |
-| GET | `/api/auth/me/` | Current user |
-| GET | `/api/cart/` | Current cart |
-| POST | `/api/cart/items/` | Add an item |
-| PATCH / DELETE | `/api/cart/items/<id>/` | Change quantity / remove |
-| GET / POST | `/api/orders/` | List orders / place an order |
-| GET | `/api/orders/<id>/` | Order detail |
-| POST | `/api/orders/<id>/pay/` | Start a Razorpay payment |
-| POST | `/api/orders/<id>/verify/` | Verify the payment signature |
-| POST | `/api/orders/<id>/cancel/` | Cancel a pending order |
+| GET | `/api/products/` | Retrieve all products |
+| GET | `/api/categories/` | Retrieve product categories |
+| POST | `/api/token/` | User login and JWT token |
+| POST | `/api/token/refresh/` | Refresh JWT token |
+| POST | `/api/orders/` | Create an order |
+| GET | `/api/orders/` | Retrieve user orders |
 
-## Run it locally
+*Note: Authentication and other endpoints may require valid JWT tokens.*
 
-**Requirements:** Python 3.11+, Node 18+, MySQL 8
+## Payment Integration
 
-### Backend
+Dhaga integrates Razorpay in test mode for payment processing.
+
+Payment flow:
+
+1. Customer adds products to the cart.
+2. Customer proceeds to checkout.
+3. Backend creates a Razorpay order.
+4. Customer completes the test payment.
+5. Backend verifies the payment signature.
+6. Order details are saved in the database.
+
+> This application uses Razorpay test credentials. No real money is transferred.
+
+## Run Locally
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Gauravprivate/dhaga.git
+cd dhaga
+```
+
+### 2. Backend Setup
 
 ```bash
 cd backend
+
 python -m venv venv
+```
+
+Activate the virtual environment on Windows:
+
+```bash
 venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
-copy .env.example .env
 ```
 
-Create the database in MySQL:
+Configure your environment variables in a `.env` file.
 
-```sql
-CREATE DATABASE dhaga_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
-
-Edit `.env` with your MySQL password, a Django `SECRET_KEY` and your Razorpay **test** keys, then:
+Run migrations:
 
 ```bash
 python manage.py migrate
-python manage.py createsuperuser
+```
+
+Start the Django development server:
+
+```bash
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/admin/` and add categories, products and sizes with stock.
+### 3. Frontend Setup
 
-### Frontend
+Open another terminal:
 
 ```bash
 cd frontend
@@ -105,25 +182,108 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+The frontend will run on the local Vite development server.
 
-## Project structure
+## Environment Variables
 
+Configure the required environment variables for the backend and frontend.
+
+Example backend `.env` configuration:
+
+```env
+SECRET_KEY=your_django_secret_key
+DEBUG=True
+
+DB_NAME=dhaga
+DB_USER=your_database_username
+DB_PASSWORD=your_database_password
+DB_HOST=your_database_host
+DB_PORT=4000
+DB_SSL_CA=path_to_your_ca_certificate
+
+RAZORPAY_KEY_ID=your_razorpay_key_id
+RAZORPAY_KEY_SECRET=your_razorpay_key_secret
 ```
+
+Example frontend environment variable:
+
+```env
+VITE_API_URL=http://127.0.0.1:8000
+```
+
+**Important:** Never commit your actual `.env` file, database password, Django secret key, or Razorpay secret to GitHub.
+
+## Project Structure
+
+```text
 dhaga/
-  backend/    Django project (config, products, accounts, orders)
-  frontend/   React app (pages, components, auth and cart context)
-  docs/       Screenshots
+│
+├── backend/
+│   ├── products/
+│   ├── orders/
+│   ├── users/
+│   ├── media/
+│   ├── certs/
+│   ├── manage.py
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── context/
+│   │   └── assets/
+│   ├── package.json
+│   └── vite.config.js
+│
+├── docs/
+│   └── screenshots/
+│       ├── home.png
+│       ├── product.png
+│       ├── cart.png
+│       ├── payments.png
+│       └── orders.png
+│
+└── README.md
 ```
 
-## What I learned
+*The structure above highlights the main project folders.*
 
-- Designing relational tables (products, sizes, carts, orders) and keeping stock correct with transactions
-- Token-based authentication and refreshing expired tokens
-- Verifying payments on the server instead of trusting the browser
+## What I Learned
 
-## Next improvements
+While developing Dhaga, I gained practical experience in:
 
-- Razorpay webhooks, so payments are confirmed even if the browser closes
-- Order confirmation emails with Celery
-- Automated tests and Docker
+- Building a full-stack application using React and Django REST Framework
+- Developing REST APIs
+- Implementing JWT authentication
+- Connecting Django with a cloud-hosted MySQL-compatible database
+- Performing database operations and managing product data
+- Integrating a payment gateway using Razorpay
+- Handling orders, cart operations, and payment verification
+- Deploying frontend and backend applications
+- Debugging deployment, database, and API integration issues
+- Using Git and GitHub for version control
+
+## Future Improvements
+
+- Product search and advanced filtering
+- Wishlist functionality
+- Product reviews and ratings
+- Improved order tracking
+- Admin analytics dashboard
+- Email notifications
+- Enhanced product recommendations
+
+## Author
+
+**Gaurav Sonawane**
+
+- GitHub: https://github.com/Gauravprivate
+- LinkedIn: https://www.linkedin.com/in/gauravsonwane21
+
+---
+
+**Dhaga – Full Stack E-Commerce Platform**
+
+Built with React, Django REST Framework, and TiDB Cloud.
